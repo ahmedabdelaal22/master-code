@@ -78,11 +78,11 @@ class ExpenseFeatureTest extends TestCase
 
         // Index
         $response = $this->getJson('/api/expenses');
-        $response->assertJsonCount(1); // Only owns expense1
+        $response->assertJsonCount(1, 'data'); // Only owns expense1
         $response->assertJsonFragment(['id' => $expense1->id]);
 
         // Ensure expense2 is not in the main list
-        $data = $response->json();
+        $data = $response->json('data');
         $ids = array_column($data, 'id');
         $this->assertNotContains($expense2->id, $ids);
 

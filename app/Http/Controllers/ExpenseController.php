@@ -20,19 +20,20 @@ class ExpenseController extends Controller
     {
         // Filters handled by service
         $filters = $request->only(['date', 'vendor_id', 'category_id']);
-        return ExpenseResource::collection($this->expenseService->getAll($request->user(), $filters));
+        $expenses = $this->expenseService->getAll($request->user(), $filters);
+        return $this->successResponse(ExpenseResource::collection($expenses));
     }
 
     public function store(StoreExpenseRequest $request)
     {
         $expense = $this->expenseService->create($request->validated(), $request->user()->id);
-        return new ExpenseResource($expense);
+        return $this->successResponse(new ExpenseResource($expense), 'Expense created successfully', 201);
     }
 
     public function show(Expense $expense)
     {
         Gate::authorize('view', $expense);
-        return new ExpenseResource($expense->load(['category', 'vendor', 'user']));
+        return $this->successResponse(new ExpenseResource($expense->load(['category', 'vendor', 'user'])));
     }
 
     public function update(UpdateExpenseRequest $request, Expense $expense)
@@ -40,7 +41,7 @@ class ExpenseController extends Controller
         Gate::authorize('update', $expense);
 
         $this->expenseService->update($expense, $request->validated());
-        return new ExpenseResource($expense);
+        return $this->successResponse(new ExpenseResource($expense), 'Expense updated successfully');
     }
 
 
